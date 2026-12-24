@@ -1,0 +1,1 @@
+{"dependencies":{"@cloudflare/puppeteer":"^1.0.0"},"description":"DoomGPT Pro — chat + browser agent on Cloudflare Workers (free testing)","devDependencies":{"wrangler":"^4.0.0"},"name":"doomgpt-pro","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev","test":"node --test test/*.test.mjs"},"type":"module","version":"0.1.0"}

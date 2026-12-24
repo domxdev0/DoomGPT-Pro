@@ -1,0 +1,16 @@
+# DoomGPT Pro — Cloudflare Worker + Browser Run (free tier, no card)
+name = "doomgpt-pro"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cloudflare Browser Run binding (headless Chrome).
+# Free plan: 10 browser-minutes/day, 3 concurrent browsers.
+[browser]
+binding = "BROWSER"
+
+# Secrets are set with `wrangler secret put` — never write values here:
+#   BRAIN_API_URL     (upstream DoomGPT API URL, server-side only)
+#   TEST_ACCESS_CODE  (private test-link code)
+# [vars]
+# (none)
