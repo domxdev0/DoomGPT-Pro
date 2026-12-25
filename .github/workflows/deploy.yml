@@ -20,7 +20,5 @@ jobs:
           command: deploy
           secrets: |
             BRAIN_API_URL
-            TEST_ACCESS_CODE
         env:
           BRAIN_API_URL: ${{ secrets.BRAIN_API_URL }}
-          TEST_ACCESS_CODE: ${{ secrets.TEST_ACCESS_CODE }}
