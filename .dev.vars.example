@@ -1,4 +1,3 @@
 # Copy to .dev.vars for local `wrangler dev` (never commit .dev.vars).
-# In production use: wrangler secret put BRAIN_API_URL / TEST_ACCESS_CODE
+# In production use: wrangler secret put BRAIN_API_URL
 BRAIN_API_URL=
-TEST_ACCESS_CODE=

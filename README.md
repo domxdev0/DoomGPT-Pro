@@ -42,18 +42,17 @@ cd ~/workspace/doomgpt-pro
 npm install
 npx wrangler login
 npx wrangler secret put BRAIN_API_URL     # paste upstream API URL when prompted
-npx wrangler secret put TEST_ACCESS_CODE  # paste the private test code
 npm run deploy
 ```
 
-Then open `https://doomgpt-pro.<your-subdomain>.workers.dev/?code=<TEST_ACCESS_CODE>`
+Then open `https://doomgpt-pro.<your-subdomain>.workers.dev/`
 and check `https://doomgpt-pro.<your-subdomain>.workers.dev/api/health`
 (`ok:true`, `browserConfigured:true`, `brainConfigured:true`).
 
 Notes:
 
 - Secrets are never written in this repo. `BRAIN_API_URL` and
-  `TEST_ACCESS_CODE` exist only as Worker secrets (and local `.dev.vars`,
+  exists only as Worker secrets (and local `.dev.vars`,
   which is gitignored — see `.dev.vars.example`).
 - The Browser Run binding is declared in `wrangler.toml`; no dashboard
   setup is needed beyond login + secrets + deploy.
