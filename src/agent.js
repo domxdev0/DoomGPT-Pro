@@ -204,6 +204,19 @@ export async function runBrowseTask(env, task, emit) {
         { timeout: 10000 }
       ).catch(() => {});
       await sleep(700);
+      // Dismiss cookie/consent walls (e.g. YouTube "Before you continue"):
+      // prefer Reject all, then Accept all / I agree / OK.
+      const dismissed = await page.evaluate(() => {
+        const btns = [...document.querySelectorAll('button, [role="button"]')];
+        const pick = (re) => btns.find(b => re.test((b.innerText || '').trim()));
+        const btn = pick(/^reject all$/i) || pick(/^accept all$/i) || pick(/^(i agree|agree|ok|got it|allow all)$/i);
+        if (btn) { btn.click(); return (btn.innerText || '').trim(); }
+        return null;
+      }).catch(() => null);
+      if (dismissed) {
+        emit({ type: 'step', text: `Auto: dismissed consent wall ("${dismissed}")` });
+        await sleep(1800);
+      }
       await shot(page, `Opened ${check.url}`);
       return true;
     };
