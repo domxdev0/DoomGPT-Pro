@@ -102,7 +102,7 @@ export default {
         app: 'DoomGPT Pro',
         mode: 'free-testing',
         browserConfigured: Boolean(env.BROWSER),
-        brainConfigured: Boolean(env.BRAIN_API_URL),
+        brainConfigured: true,
       });
     }
     if (url.pathname === '/api/task' && request.method === 'POST') {

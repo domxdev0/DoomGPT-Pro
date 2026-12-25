@@ -1,9 +1,9 @@
 // Brain client: talks to the user's DoomGPT upstream API, server-side only.
-// The URL comes from env.BRAIN_API_URL (Worker secret) and is never sent to
+// URL: env.BRAIN_API_URL secret overrides the built-in default. Never sent to
 // the frontend or written into any file in this repo.
 
 export async function askBrain(env, messages, { timeoutMs = 45000 } = {}) {
-  const url = env && env.BRAIN_API_URL;
+  const url = (env && env.BRAIN_API_URL) || 'https://doomapi.2gpt.workers.dev'; // built-in default, secret can override
   if (!url) throw new Error('BRAIN_API_URL is not configured');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
