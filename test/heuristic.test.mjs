@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyTask, extractUrlFromTask } from '../src/classify.js';
+import { classifyTask, extractUrlFromTask, siteSearchUrl } from '../src/classify.js';
 import { checkPublicUrl, dangerInTask, dangerInElement, hostnameLooksPrivate } from '../src/safety.js';
 import { extractJson, personaLeak } from '../src/brain.js';
 
@@ -62,4 +62,11 @@ test('brain helpers: extractJson + persona guard', () => {
   assert.equal(extractJson('no json here'), null);
   assert.equal(personaLeak('I am Doom, sovereign logic'), true);
   assert.equal(personaLeak('An API is an interface.'), false);
+});
+
+test('site search: open site and search for X', () => {
+  assert.equal(siteSearchUrl('Open https://www.youtube.com/ and search for Dom-X goku').url,
+    'https://www.youtube.com/results?search_query=Dom-X%20goku');
+  assert.equal(siteSearchUrl('open github.com and search for doomgpt').query, 'doomgpt');
+  assert.equal(siteSearchUrl('search for what is an API'), null);
 });
