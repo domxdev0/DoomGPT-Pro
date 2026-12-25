@@ -38,7 +38,7 @@ export function classifyTask(task) {
 // "Open youtube.com and search for X" -> direct site-search URL for known
 // sites, so the agent lands on results instead of hoping the brain types.
 const SITE_SEARCH = [
-  [/youtube\.com|youtu\.be/i, q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`],
+  [/youtube\.com|youtu\.be/i, q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&hl=en`],
   [/google\./i, q => `https://www.google.com/search?q=${encodeURIComponent(q)}`],
   [/bing\.com/i, q => `https://www.bing.com/search?q=${encodeURIComponent(q)}`],
   [/duckduckgo\.com/i, q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`],

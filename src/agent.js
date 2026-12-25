@@ -209,7 +209,7 @@ export async function runBrowseTask(env, task, emit) {
       const dismissed = await page.evaluate(() => {
         const btns = [...document.querySelectorAll('button, [role="button"]')];
         const pick = (re) => btns.find(b => re.test((b.innerText || '').trim()));
-        const btn = pick(/^reject all$/i) || pick(/^accept all$/i) || pick(/^(i agree|agree|ok|got it|allow all)$/i);
+        const btn = pick(/^(reject all|alles afwijzen|tout refuser|alle ablehnen|rechazar todo)$/i) || pick(/^(accept all|alles accepteren|tout accepter|alle akzeptieren|aceptar todo)$/i) || pick(/^(i agree|agree|ok|got it|allow all|akkoord)$/i);
         if (btn) { btn.click(); return (btn.innerText || '').trim(); }
         return null;
       }).catch(() => null);
