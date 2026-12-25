@@ -108,7 +108,16 @@ Use "done" ONLY if you are on a real content page (not a search results page) th
 function topResults(snap) {
   // Keep search-engine order (best first); skip video/social pages with no readable text.
   const seen = new Set();
-  return (snap.links || snap.elements).filter(e => {
+  const items = (snap.links || snap.elements).map(e => {
+    // Unwrap DuckDuckGo redirect links to the real destination.
+    try {
+      const u = new URL(e.href);
+      const dest = u.searchParams.get('uddg');
+      if (dest && /^https?:\/\//.test(dest)) return { ...e, href: dest };
+    } catch {}
+    return e;
+  });
+  return items.filter(e => {
     if ((e.tag && e.tag !== 'a') || !e.href || !/^https?:\/\//.test(e.href)) return false;
     if (/(duckduckgo\.com|bing\.com|microsoft\.com|brave\.com|google\.|youtube\.com|youtu\.be|reddit\.com|facebook\.com|instagram\.com|tiktok\.com|x\.com|twitter\.com)/.test(e.href)) return false;
     if (e.text.trim().length < 8 || dangerInElement(e.text)) return false;
@@ -210,7 +219,29 @@ export async function runBrowseTask(env, task, emit) {
     } else {
       const q = searchQuery(task);
       onSearchResults = true;
-      if (!await goto(`https://search.brave.com/search?q=${encodeURIComponent(q)}`, 'Auto (search)')) return { status: 'ask' };
+      // Search with fallbacks: Brave sometimes shows a bot-verify wall to
+      // headless browsers, so try DuckDuckGo HTML, then Bing.
+      const engines = [
+        `https://search.brave.com/search?q=${encodeURIComponent(q)}`,
+        `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`,
+        `https://www.bing.com/search?q=${encodeURIComponent(q)}`,
+      ];
+      let searched = false;
+      for (const engine of engines) {
+        if (!await goto(engine, 'Auto (search)')) return { status: 'ask' };
+        // If a Verify button wall appears, click it once and wait.
+        const verifyClicked = await page.evaluate(() => {
+          const btn = [...document.querySelectorAll('button')].find(b => /^verify$/i.test((b.innerText || '').trim()));
+          if (btn) { btn.click(); return true; }
+          return false;
+        }).catch(() => false);
+        if (verifyClicked) await sleep(3500);
+        const snapTry = await snapshot(page);
+        const botWall = /verifying you're not a bot|quick check before you continue|unusual traffic|are you a robot/i.test(snapTry.text || '');
+        if (!botWall && topResults(snapTry).length) { searched = true; break; }
+        emit({ type: 'step', text: 'That search engine blocked the browser — trying another one.' });
+      }
+      if (!searched) emit({ type: 'step', text: 'Search engines are blocking right now — I will answer from what I can read.' });
     }
 
     // --- If we searched, ENTER the top result site (not just snippets) ---
