@@ -5,7 +5,7 @@
 import puppeteer from '@cloudflare/puppeteer';
 import { askBrain, extractJson, summarize } from './brain.js';
 import { checkPublicUrl, dangerInTask, dangerInElement, hostnameLooksPrivate } from './safety.js';
-import { extractUrlFromTask } from './classify.js';
+import { extractUrlFromTask, siteSearchUrl } from './classify.js';
 
 const MAX_STEPS = 8;
 const TASK_TIMEOUT_MS = 100000;
@@ -211,8 +211,18 @@ export async function runBrowseTask(env, task, emit) {
     // --- First step: deterministic heuristic ---
     const taskUrl = extractUrlFromTask(task);
     const wikiUrl = wikipediaUrl(task);
+    const siteSearch = siteSearchUrl(task);
     let onSearchResults = false;
-    if (taskUrl) {
+    let skipBrainLoop = false;
+    if (siteSearch) {
+      // e.g. "Open youtube.com and search for Dom-X goku" -> land directly
+      // on the site's results page, screenshot it, list what was found.
+      emit({ type: 'step', text: `Auto: searching the site for "${siteSearch.query}"` });
+      if (!await goto(siteSearch.url, 'Auto (site search)')) return { status: 'ask' };
+      await sleep(1500);
+      await shot(page, `Search results for ${siteSearch.query}`);
+      skipBrainLoop = true;
+    } else if (taskUrl) {
       if (!await goto(taskUrl, 'Auto')) return { status: 'ask' };
     } else if (wikiUrl) {
       if (!await goto(wikiUrl, 'Auto')) return { status: 'ask' };
@@ -261,7 +271,7 @@ export async function runBrowseTask(env, task, emit) {
 
     // --- Brain-driven loop (max 8 steps: free browser minutes are scarce) ---
     let lastActionKey = '';
-    for (let i = 0; i < MAX_STEPS && Date.now() < deadline; i++) {
+    for (let i = 0; !skipBrainLoop && i < MAX_STEPS && Date.now() < deadline; i++) {
       const snap = await snapshot(page);
       emit({ type: 'step', text: `Reading page: "${snap.title || snap.url}" (${snap.elements.length} clickable elements)` });
       const decision = await decideWithBrain(env, task, snap, history);

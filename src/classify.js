@@ -34,3 +34,25 @@ export function classifyTask(task) {
   // Short messages are almost always chat; longer task-like ones browse.
   return t.split(/\s+/).length <= 6 ? 'chat' : 'browse';
 }
+
+// "Open youtube.com and search for X" -> direct site-search URL for known
+// sites, so the agent lands on results instead of hoping the brain types.
+const SITE_SEARCH = [
+  [/youtube\.com|youtu\.be/i, q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`],
+  [/google\./i, q => `https://www.google.com/search?q=${encodeURIComponent(q)}`],
+  [/bing\.com/i, q => `https://www.bing.com/search?q=${encodeURIComponent(q)}`],
+  [/duckduckgo\.com/i, q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`],
+  [/wikipedia\.org/i, q => `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`],
+  [/github\.com/i, q => `https://github.com/search?q=${encodeURIComponent(q)}`],
+  [/amazon\./i, q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}`],
+  [/jiji\./i, q => `https://jiji.ng/?query=${encodeURIComponent(q)}`],
+];
+export function siteSearchUrl(task) {
+  const t = String(task || '');
+  const m = t.match(/\bsearch(?:\s+for)?\s+(.+)$/i);
+  if (!m) return null;
+  const query = m[1].trim().replace(/\s+and\s+(summarize|tell me|show me|list).*$/i, '').trim();
+  if (!query) return null;
+  for (const [re, make] of SITE_SEARCH) if (re.test(t)) return { url: make(query), query };
+  return null;
+}
