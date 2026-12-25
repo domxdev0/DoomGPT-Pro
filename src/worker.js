@@ -2,7 +2,7 @@
 // Chat mode answers directly via the brain (no browser minutes used).
 // Web tasks use Cloudflare Browser Run via the BROWSER binding.
 // Secrets (set with `wrangler secret put`, never in files):
-//   BRAIN_API_URL, TEST_ACCESS_CODE
+//   BRAIN_API_URL
 import { HTML } from './ui.js';
 import { LOGO_PNG_BASE64 } from './logo.js';
 import { classifyTask } from './classify.js';
@@ -48,17 +48,11 @@ function logoResponse() {
 
 async function handleTask(request, env, ctx) {
   let task = '';
-  let code = '';
   try {
     const j = await request.json();
     task = String(j.task || '').trim();
-    code = String(j.code || '');
   } catch { /* bad json */ }
 
-  const accessCode = env.TEST_ACCESS_CODE || '';
-  if (accessCode && code !== accessCode && request.headers.get('x-access-code') !== accessCode) {
-    return json(401, { error: 'This test link needs its access code. Open the full link Bro sent you.' });
-  }
   if (!task) return json(400, { error: 'Type a task first.' });
   if (task.length > 500) return json(400, { error: 'Task is too long (max 500 characters).' });
 

@@ -201,7 +201,6 @@
   const sideCurrent = document.getElementById('sideCurrent');
   let running = false;
 
-  try{const _c=new URLSearchParams(location.search).get('code'); if(_c) sessionStorage.setItem('doomgpt-pro-code',_c);}catch(e){}
   const AVATAR = '<div class="avatar"><img src="/logo.png" alt="DoomGPT Pro logo"></div>';
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
 
@@ -283,7 +282,7 @@
     addUser(task);
     const turn = addAgentTurn();
     try {
-      const res = await fetch('/api/task', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ task, code: new URLSearchParams(location.search).get('code') || sessionStorage.getItem('doomgpt-pro-code') || '' }) });
+      const res = await fetch('/api/task', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ task }) });
       if (!res.ok || !res.body) {
         let msg = 'Could not start the task.';
         try { const d = await res.json(); if (d.error) msg = d.error; } catch(e) {}
