@@ -66,7 +66,7 @@ test('brain helpers: extractJson + persona guard', () => {
 
 test('site search: open site and search for X', () => {
   assert.equal(siteSearchUrl('Open https://www.youtube.com/ and search for Dom-X goku').url,
-    'https://www.youtube.com/results?search_query=Dom-X%20goku');
+    'https://www.youtube.com/results?search_query=Dom-X%20goku&hl=en');
   assert.equal(siteSearchUrl('open github.com and search for doomgpt').query, 'doomgpt');
   assert.equal(siteSearchUrl('search for what is an API'), null);
 });
